@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b111a" />
+  <meta name="color-scheme" content="dark" />
+
+  <title>Bienvenido Raúl!</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanzas" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar__title">
+        <h1>Bienvenido Raúl!</h1>
+        <p>Tu app de finanzas: clara, simple y tuya</p>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="btn btn--ghost" id="btnHowTo" type="button" aria-haspopup="dialog">
+          <span class="btn__icon"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+  <path d="M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0c2.6 0 4.5 1.4 4.5 3.6 0 2.2-2 2.9-3 3.6-.9.6-1.1 1-1.1 2.1v.7"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg></span>
+          Cómo usar
+        </button>
+
+        <button class="btn btn--ghost" id="btnExport" type="button">
+          <span class="btn__icon"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+  <path d="M12 3v10m0 0 3-3m-3 3-3-3M5 14v4a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-4"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+          Exportar
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="content" tabindex="-1">
+      <section class="view" id="view-dashboard" data-view="dashboard" aria-label="Panel General">
+        <div class="row row--space">
+          <div class="monthPicker">
+            <label class="label" for="monthSelect">Mes</label>
+            <select id="monthSelect" class="input input--select" aria-label="Selector de mes"></select>
+          </div>
+
+          <div class="pill" id="pwaState" title="Estado PWA"></div>
+        </div>
+
+        <div class="grid grid--kpis">
+          <div class="card kpi">
+            <div class="kpi__label">Ingresos del mes</div>
+            <div class="kpi__value" id="kpiIncome">0,00 €</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi__label">Gastos del mes</div>
+            <div class="kpi__value" id="kpiExpense">0,00 €</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi__label">Balance del mes</div>
+            <div class="kpi__value" id="kpiBalance">0,00 €</div>
+          </div>
+          <div class="card kpi kpi--wide">
+            <div class="kpi__label">No esenciales del mes</div>
+            <div class="kpi__valueRow">
+              <div class="kpi__value" id="kpiNonEss">0,00 €</div>
+              <div class="kpi__muted" id="kpiNonEssCap">Techo: 0,00 €</div>
+            </div>
+            <div class="meter" aria-label="Progreso de no esenciales">
+              <div class="meter__bar" id="meterNonEss"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid--split">
+          <div class="card">
+            <div class="card__header">
+              <h2>Situación global</h2>
+              <button class="btn btn--small btn--ghost" id="btnAnnual" type="button">Vista anual</button>
+            </div>
+
+            <div class="balances">
+              <div class="balances__row">
+                <div class="balances__name">Cuenta corriente</div>
+                <div class="balances__val" id="balCuenta">0,00 €</div>
+              </div>
+              <div class="balances__row">
+                <div class="balances__name">Efectivo</div>
+                <div class="balances__val" id="balEfectivo">0,00 €</div>
+              </div>
+              <div class="balances__row">
+                <div class="balances__name">Pendiente tarjeta</div>
+                <div class="balances__val balances__val--warn" id="balTarjetaPendiente">0,00 €</div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="balances__row balances__row--big">
+                <div class="balances__name">Total disponible real</div>
+                <div class="balances__val" id="balDisponible">0,00 €</div>
+              </div>
+
+              <div class="balances__row">
+                <div class="balances__name">Patrimonio simple</div>
+                <div class="balances__val" id="balPatrimonio">0,00 €</div>
+              </div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <div class="card__footer">
+              <button class="btn" id="btnQuickAdd" type="button">Añadir rápido gasto</button>
+              <button class="btn btn--ghost" id="btnApplyRecurring" type="button">Aplicar recurrentes</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2>Control tarjeta</h2>
+              <button class="btn btn--small btn--ghost" id="btnGoSettingsFromCard" type="button">Editar límite</button>
+            </div>
+
+            <div class="cardLimit">
+              <div class="cardLimit__row">
+                <div class="cardLimit__label">Uso actual</div>
+                <div class="cardLimit__value" id="cardUsage">0,00 €</div>
+              </div>
+              <div class="meter meter--card" aria-label="Uso tarjeta">
+                <div class="meter__bar" id="meterCard"></div>
+              </div>
+              <div class="cardLimit__meta" id="cardMeta"></div>
+              <div class="notice notice--soft" id="alertsBox" hidden></div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <div class="chartWrap">
+              <canvas id="chartMonthly" width="640" height="360" aria-label="Gráfica mensual" role="img"></canvas>
+              <div class="chartCaption">Ingresos vs gastos vs no esenciales + uso tarjeta</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-movements" data-view="movements" aria-label="Movimientos del Mes" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Nuevo movimiento</h2>
+            <button class="btn btn--small btn--ghost" id="btnLoadExample" type="button">Cargar datos de ejemplo</button>
+          </div>
+
+          <form id="txForm" class="form">
+            <div class="form__grid">
+              <div class="field">
+                <label class="label" for="txType">Tipo</label>
+                <select id="txType" class="input input--select" required>
+                  <option value="expense">Gasto</option>
+                  <option value="income">Ingreso</option>
+                  <option value="card_payment">Pago de tarjeta / Liquidación</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="label" for="txDate">Fecha</label>
+                <input id="txDate" class="input" type="date" required />
+              </div>
+
+              <div class="field">
+                <label class="label" for="txAmount">Importe</label>
+                <input id="txAmount" class="input" inputmode="decimal" placeholder="12,50" required />
+                <div class="hint">Acepta coma o punto.</div>
+              </div>
+
+              <div class="field field--wide">
+                <label class="label" for="txConcept">Concepto</label>
+                <input id="txConcept" class="input" type="text" placeholder="Ej: Supermercado" required />
+              </div>
+
+              <div class="field">
+                <label class="label" for="txCategory">Categoría</label>
+                <select id="txCategory" class="input input--select"></select>
+              </div>
+
+              <div class="field">
+                <label class="label" for="txMethod">Método de pago</label>
+                <select id="txMethod" class="input input--select"></select>
+              </div>
+
+              <div class="field">
+                <label class="label" for="txEssential">Esencial</label>
+                <select id="txEssential" class="input input--select">
+                  <option value="yes">Sí</option>
+                  <option value="no" selected>No</option>
+                </select>
+              </div>
+
+              <div class="field field--wide">
+                <label class="label" for="txNote">Nota (opcional)</label>
+                <input id="txNote" class="input" type="text" placeholder="Ej: compra semanal" />
+              </div>
+            </div>
+
+            <div class="form__actions">
+              <button class="btn" id="btnSaveTx" type="submit">Guardar</button>
+              <button class="btn btn--ghost" id="btnResetTx" type="button">Limpiar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card__header">
+            <h2>Lista del mes</h2>
+            <button class="btn btn--small btn--ghost" id="btnClearFilters" type="button">Limpiar filtros</button>
+          </div>
+
+          <div class="filters">
+            <input id="fSearch" class="input" type="search" placeholder="Buscar..." aria-label="Buscar por texto" />
+            <select id="fCategory" class="input input--select" aria-label="Filtrar por categoría"></select>
+            <select id="fMethod" class="input input--select" aria-label="Filtrar por método"></select>
+            <select id="fEssential" class="input input--select" aria-label="Filtrar por esencial">
+              <option value="all" selected>Esencial: todos</option>
+              <option value="yes">Solo esencial</option>
+              <option value="no">Solo no esencial</option>
+            </select>
+          </div>
+
+          <div class="txList" id="txList" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-recurring" data-view="recurring" aria-label="Gastos Recurrentes" hidden>
+        <div class="card">
+          <div class="card__header">
+            <h2>Gastos recurrentes</h2>
+            <div class="stack">
+              <button class="btn btn--ghost" id="btnPauseAll" type="button">Pausar todos (no bloqueados)</button>
+              <button class="btn" id="btnAddRecurring" type="button">Añadir recurrente</button>
+              <button class="btn btn--ghost" id="btnApplyRecurring2" type="button">Aplicar a este mes</button>
+            </div>
+          </div>
+
+          <div class="recList" id="recList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-goals" data-view="goals" aria-label="Objetivos y Plan" hidden>
+        <div class="grid grid--split">
+          <div class="card">
+            <div class="card__header">
+              <h2>Objetivos</h2>
+              <button class="btn btn--small btn--ghost" id="btnEditGoals" type="button">Editar</button>
+            </div>
+
+            <div class="goals" id="goalsBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2>Generador de plan</h2>
+              <button class="btn btn--small btn--ghost" id="btnRebuildPlan" type="button">Generar</button>
+            </div>
+
+            <div class="form">
+              <div class="form__grid">
+                <div class="field">
+                  <label class="label" for="planStart">Mes inicio</label>
+                  <input id="planStart" class="input" type="month" />
+                </div>
+                <div class="field">
+                  <label class="label" for="planMonths">Duración</label>
+                  <select id="planMonths" class="input input--select">
+                    <option value="6">6 meses</option>
+                    <option value="9">9 meses</option>
+                    <option value="12" selected>12 meses</option>
+                  </select>
+                </div>
+                <div class="field field--wide">
+                  <label class="label" for="planMonthly">Aporte mensual total</label>
+                  <input id="planMonthly" class="input" inputmode="decimal" placeholder="150" />
+                  <div class="hint">Se reparte automáticamente por fases.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="planTable" id="planTable"></div>
+            <div class="notice notice--soft" id="planTips" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings" data-view="settings" aria-label="Ajustes y Consejos" hidden>
+        <div class="grid grid--split">
+          <div class="card">
+            <div class="card__header">
+              <h2>Ajustes</h2>
+              <button class="btn btn--small btn--ghost" id="btnSaveSettings" type="button">Guardar</button>
+            </div>
+
+            <div class="form">
+              <div class="form__grid">
+                <div class="field">
+                  <label class="label" for="setNonEssCap">Techo no esenciales (mes)</label>
+                  <input id="setNonEssCap" class="input" inputmode="decimal" placeholder="200" />
+                </div>
+                <div class="field">
+                  <label class="label" for="setEssBase">Esenciales base (mes)</label>
+                  <input id="setEssBase" class="input" inputmode="decimal" placeholder="900" />
+                </div>
+                <div class="field">
+                  <label class="label" for="setIncomeBase">Ingreso mensual normal</label>
+                  <input id="setIncomeBase" class="input" inputmode="decimal" placeholder="1200" />
+                </div>
+
+                <div class="field">
+                  <label class="label" for="setCuenta">Saldo inicial Cuenta</label>
+                  <input id="setCuenta" class="input" inputmode="decimal" placeholder="0" />
+                </div>
+                <div class="field">
+                  <label class="label" for="setEfectivo">Saldo inicial Efectivo</label>
+                  <input id="setEfectivo" class="input" inputmode="decimal" placeholder="0" />
+                </div>
+                <div class="field">
+                  <label class="label" for="setAhorro">Saldo inicial Ahorro</label>
+                  <input id="setAhorro" class="input" inputmode="decimal" placeholder="0" />
+                </div>
+
+                <div class="field">
+                  <label class="label" for="setCardLimit">Límite tarjeta</label>
+                  <input id="setCardLimit" class="input" inputmode="decimal" placeholder="600" />
+                </div>
+                <div class="field">
+                  <label class="label" for="setCardDay">Día de liquidación</label>
+                  <input id="setCardDay" class="input" type="number" min="1" max="31" />
+                </div>
+
+                <div class="field field--wide">
+                  <label class="label">Modo fricción (no esenciales)</label>
+                  <div class="toggleRow">
+                    <label class="toggle">
+                      <input type="checkbox" id="setFrictionOn" />
+                      <span class="toggle__ui" aria-hidden="true"></span>
+                      <span class="toggle__text">Activado</span>
+                    </label>
+                    <div class="fieldMini">
+                      <label class="label label--mini" for="setFrictionSec">Segundos</label>
+                      <input id="setFrictionSec" class="input input--mini" type="number" min="5" max="20" />
+                    </div>
+                  </div>
+                  <div class="hint">Si registras un gasto no esencial, te pedirá confirmar con cuenta atrás.</div>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="sectionTitle">Categorías</div>
+              <div class="chips" id="catChips"></div>
+              <div class="row">
+                <input id="catNew" class="input" placeholder="Nueva categoría..." />
+                <button class="btn btn--ghost" id="btnAddCat" type="button">Añadir</button>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="sectionTitle">Métodos de pago</div>
+              <div class="chips" id="payChips"></div>
+              <div class="row">
+                <input id="payNew" class="input" placeholder="Nuevo método..." />
+                <button class="btn btn--ghost" id="btnAddPay" type="button">Añadir</button>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="sectionTitle">Backup</div>
+              <div class="row">
+                <button class="btn" id="btnImport" type="button">Importar JSON</button>
+                <button class="btn btn--ghost" id="btnResetAll" type="button">Reset total</button>
+              </div>
+              <input id="fileImport" type="file" accept="application/json" hidden />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__header">
+              <h2>Consejos financieros</h2>
+              <button class="btn btn--small btn--ghost" id="btnRefreshTips" type="button">Actualizar</button>
+            </div>
+
+            <div class="tips">
+              <div class="tips__rule">
+                <div class="tips__label">Regla del mes (editable)</div>
+                <input id="ruleOfMonth" class="input" placeholder="Ej: Esta semana, no esenciales máximo 30 €" />
+              </div>
+
+              <div class="tips__list" id="tipsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación inferior">
+      <button class="tab tab--active" data-nav="dashboard" type="button">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d="M4 11.5 12 4l8 7.5V20a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 20v-8.5Z"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M9.2 21v-7h5.6v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+</svg></span>
+        <span class="tab__text">Panel General</span>
+      </button>
+
+      <button class="tab" data-nav="movements" type="button">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg></span>
+        <span class="tab__text">Movimientos del Mes</span>
+      </button>
+
+      <button class="tab" data-nav="recurring" type="button">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d="M7 7h10M7 12h10M7 17h10"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M4 7h.01M4 12h.01M4 17h.01"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg></span>
+        <span class="tab__text">Gastos Recurrentes</span>
+      </button>
+
+      <button class="tab" data-nav="goals" type="button">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d="M12 21s7-4.4 7-11V6l-7-3-7 3v4c0 6.6 7 11 7 11Z"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M9.2 12.2 11 14l3.8-4.1"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="tab__text">Objetivos y Plan</span>
+      </button>
+
+      <button class="tab" data-nav="settings" type="button">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
+        fill="none" stroke="currentColor" stroke-width="1.8"/>
+  <path d="M19.4 15.2l1.1 2-2.1 2.1-2-.9a8.2 8.2 0 0 1-2 .8l-.7 2.2H9.3l-.7-2.2a8.2 8.2 0 0 1-2-.8l-2 .9-2.1-2.1 1.1-2a8.3 8.3 0 0 1-.8-2l-2.2-.7V9.3l2.2-.7c.2-.7.5-1.4.8-2l-1.1-2L5 2.5l2 .9c.6-.3 1.3-.6 2-.8l.7-2.2h3.4l.7 2.2c.7.2 1.4.5 2 .8l2-.9 2.1 2.1-1.1 2c.3.6.6 1.3.8 2l2.2.7v3.4l-2.2.7c-.2.7-.5 1.4-.8 2Z"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="tab__text">Ajustes y Consejos</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <dialog class="dialog" id="dlgHowTo" aria-label="Cómo usar">
+    <form method="dialog" class="dialog__inner">
+      <h3>Cómo usar</h3>
+      <div class="dialog__body">
+        <ul class="ul">
+          <li>Empieza en "Ajustes y Consejos": pon saldos iniciales y techo de no esenciales.</li>
+          <li>En "Movimientos del Mes" mete ingresos, gastos y liquidaciones de tarjeta.</li>
+          <li>En "Gastos Recurrentes" guarda suscripciones y aplica con un toque cada mes.</li>
+          <li>En "Panel General" verás tu situación real: cuenta, efectivo, tarjeta y disponible.</li>
+          <li>Haz backup con "Exportar". Importar y reset están en Ajustes.</li>
+        </ul>
+        <div class="notice notice--soft">
+          Nota: el modo offline total funciona en HTTPS (GitHub Pages) o instalada como PWA. En local (file://) no se registra el service worker.
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgFriction" aria-label="Confirmación de gasto no esencial">
+    <form method="dialog" class="dialog__inner">
+      <h3>Modo fricción</h3>
+      <div class="dialog__body">
+        <p class="muted">Es un gasto no esencial. Si sigues, se guardará igual. Solo te pido un segundo para pensarlo.</p>
+        <div class="frictionBox">
+          <div class="frictionBox__row">
+            <div class="frictionBox__label">Cuenta atrás</div>
+            <div class="frictionBox__value" id="frictionCountdown">--</div>
+          </div>
+          <label class="sliderConfirm">
+            <span>Desliza para confirmar</span>
+            <input id="frictionSlider" type="range" min="0" max="100" value="0" />
+          </label>
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button class="btn" id="btnFrictionOk" value="ok" disabled>Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgEditRecurring" aria-label="Editar recurrente">
+    <form method="dialog" class="dialog__inner" id="recForm">
+      <h3 id="recTitle">Recurrente</h3>
+      <div class="dialog__body">
+        <div class="form__grid">
+          <div class="field field--wide">
+            <label class="label" for="recName">Nombre</label>
+            <input id="recName" class="input" type="text" required />
+          </div>
+
+          <div class="field">
+            <label class="label" for="recType">Tipo</label>
+            <select id="recType" class="input input--select">
+              <option value="expense" selected>Gasto</option>
+              <option value="income">Ingreso</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="recAmount">Importe</label>
+            <input id="recAmount" class="input" inputmode="decimal" required />
+          </div>
+
+          <div class="field">
+            <label class="label" for="recDay">Día del mes</label>
+            <input id="recDay" class="input" type="number" min="1" max="31" required />
+          </div>
+
+          <div class="field">
+            <label class="label" for="recCategory">Categoría</label>
+            <select id="recCategory" class="input input--select"></select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="recMethod">Método</label>
+            <select id="recMethod" class="input input--select"></select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="recEssential">Esencial</label>
+            <select id="recEssential" class="input input--select">
+              <option value="yes">Sí</option>
+              <option value="no" selected>No</option>
+            </select>
+          </div>
+
+          <div class="field field--wide">
+            <label class="toggle">
+              <input type="checkbox" id="recActive" />
+              <span class="toggle__ui" aria-hidden="true"></span>
+              <span class="toggle__text">Activo</span>
+            </label>
+          </div>
+
+          <div class="field field--wide">
+            <label class="toggle">
+              <input type="checkbox" id="recLocked" />
+              <span class="toggle__ui" aria-hidden="true"></span>
+              <span class="toggle__text">Bloqueado (no borrar/pausar)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button class="btn" id="btnRecSave" value="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgEditGoals" aria-label="Editar objetivos">
+    <form method="dialog" class="dialog__inner" id="goalsForm">
+      <h3>Editar objetivos</h3>
+      <div class="dialog__body">
+        <div class="form__grid">
+          <div class="field">
+            <label class="label" for="gMini">Mini-colchón</label>
+            <input id="gMini" class="input" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="label" for="gCash">Efectivo recomendado</label>
+            <input id="gCash" class="input" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="label" for="gAporteColchon">Aporte mensual al colchón</label>
+            <input id="gAporteColchon" class="input" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="label" for="gAporteImp">Aporte mensual a imprevistos</label>
+            <input id="gAporteImp" class="input" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="notice notice--soft">
+          El fondo de emergencia (3/4/6 meses) se calcula usando "Esenciales base mensual".
+        </div>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button class="btn" id="btnGoalsSave" value="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgAnnual" aria-label="Resumen anual">
+    <form method="dialog" class="dialog__inner">
+      <h3>Resumen anual</h3>
+      <div class="dialog__body" id="annualBody"></div>
+      <div class="dialog__actions">
+        <button class="btn">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgTxEdit" aria-label="Editar movimiento">
+    <form method="dialog" class="dialog__inner" id="txEditForm">
+      <h3>Editar movimiento</h3>
+      <div class="dialog__body" id="txEditBody"></div>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="cancel">Cancelar</button>
+        <button class="btn" id="btnTxEditSave" value="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlgUpdate" aria-label="Actualización disponible">
+    <form method="dialog" class="dialog__inner">
+      <h3>Hay una actualización</h3>
+      <div class="dialog__body">
+        <p class="muted">Se ha descargado una versión nueva. Pulsa "Actualizar" para recargar.</p>
+      </div>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" value="later">Ahora no</button>
+        <button class="btn" id="btnDoUpdate" value="update">Actualizar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
